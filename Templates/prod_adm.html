@@ -1,0 +1,177 @@
+{% extends 'base_sidebar_admin.html' %}
+{% block page_content %}
+
+<style>
+  main {
+    margin-left: 0 !important;
+  }
+  .table-responsive {
+    max-height: 70vh;
+  }
+  .search-box {
+    max-width: 300px;
+  }
+
+</style>
+
+<div class="container-fluid mt-4">
+
+    <div class="d-flex justify-content-between mb-3">
+        <h4 class="fw-semibold">Products - {{category.categ}}</h4>
+        <a href="{% url 'prod_add_adm' category.id %}" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Add Product
+        </a>
+    </div>
+
+
+    <div class="table-responsive">
+
+
+        <div class="row mb-3 align-items-center">
+            <div class="col-md-6">
+                Show
+                <select id="entriesSelect" class="form-select d-inline-block w-auto mx-2">
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+                entries
+            </div>
+
+            <div class="col-md-6 text-end">
+                <input type="text" id="searchInput"
+                       class="form-control d-inline-block search-box"
+                       placeholder="Search product...">
+            </div>
+        </div>
+
+
+        <table class="table table-bordered table-hover align-middle" id="productTable">
+            <thead class="table-primary text-center">
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Code</th>
+                    <th>HSN</th>
+                    <th>Tax %</th>
+                    <th>Unit</th>
+                    <th>Unit Price</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+            {% for p in products %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ p.name }}</td>
+                    <td>{{ p.code }}</td>
+                    <td>{{ p.hsncode }}</td>
+                    <td>{{ p.tax_perc }}</td>
+                    <td>{{ p.unit }}</td>
+                    <td>₹ {{ p.unit_price }}</td>
+                    <td class="text-center">
+                        <a href="{% url 'prod_edit_adm' p.id %}" class="btn btn-sm btn-warning">Edit</a>
+                        <a href="{% url 'prod_delete_adm' p.id %}"
+                           onclick="return confirm('Delete this product?')"
+                           class="btn btn-sm btn-danger">Delete</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center text-muted">No products found</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="row mt-3 align-items-center">
+            <div class="col-md-6">
+                <span id="infoText" class="text-muted"></span>
+            </div>
+
+            <div class="col-md-6 text-end">
+                <button class="btn btn-outline-primary btn-sm" id="prevBtn">Previous</button>
+                <span class="mx-2 fw-semibold" id="pageNumber">1</span>
+                <button class="btn btn-outline-primary btn-sm" id="nextBtn">Next</button>
+            </div>
+        </div>
+
+
+    </div>
+
+</div>
+
+
+<script>
+    const searchInput = document.getElementById("searchInput");
+    const entriesSelect = document.getElementById("entriesSelect");
+    const tableBody = document.querySelector("#productTable tbody");
+    const rows = Array.from(tableBody.rows);
+    const infoText = document.getElementById("infoText");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const pageNumber = document.getElementById("pageNumber");
+
+    let currentPage = 1;
+
+    function renderTable() {
+        const entries = parseInt(entriesSelect.value);
+        const searchValue = searchInput.value.toLowerCase();
+
+        const filteredRows = rows.filter(row =>
+            row.innerText.toLowerCase().includes(searchValue)
+        );
+
+        const totalEntries = filteredRows.length;
+        const totalPages = Math.ceil(totalEntries / entries) || 1;
+
+        currentPage = Math.min(currentPage, totalPages);
+
+        const start = (currentPage - 1) * entries;
+        const end = start + entries;
+
+        rows.forEach(r => r.style.display = "none");
+
+        filteredRows.slice(start, end).forEach((row, index) => {
+            row.style.display = "";
+            row.cells[0].innerText = start + index + 1;
+        });
+
+        infoText.innerText = totalEntries === 0
+            ? "No entries found"
+            : `Showing ${start + 1} to ${Math.min(end, totalEntries)} of ${totalEntries} entries`;
+
+        pageNumber.innerText = currentPage;
+        prevBtn.disabled = currentPage === 1;
+        nextBtn.disabled = currentPage === totalPages;
+    }
+
+    searchInput.addEventListener("keyup", () => {
+        currentPage = 1;
+        renderTable();
+    });
+
+    entriesSelect.addEventListener("change", () => {
+        currentPage = 1;
+        renderTable();
+    });
+
+    prevBtn.addEventListener("click", () => {
+        if (currentPage > 1) {
+            currentPage--;
+            renderTable();
+        }
+    });
+
+    nextBtn.addEventListener("click", () => {
+        currentPage++;
+        renderTable();
+    });
+
+    renderTable();
+</script>
+
+
+{% endblock %}

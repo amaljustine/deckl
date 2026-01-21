@@ -1,0 +1,175 @@
+{% extends 'base_sidebar_admin.html' %}
+{% block page_content %}
+
+<style>
+  .table-responsive {
+    max-height: 65vh;
+  }
+  .form-control, .form-select {
+    min-width: 120px;
+  }
+  .summary-box input {
+    text-align: right;
+    font-weight: 500;
+  }
+</style>
+
+<div class="container-fluid mt-4">
+
+  <!-- PAGE HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>Add Quotation</h4>
+    <a href="{% url 'quotation_list' %}" class="btn btn-secondary">
+      Back
+    </a>
+  </div>
+
+  <!-- QUOTATION ITEMS -->
+  <div class="card mb-4">
+    <div class="card-header d-flex justify-content-between">
+      <strong>Quotation Items</strong>
+      <button class="btn btn-sm btn-success">+ Add Item</button>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover mb-0">
+        <thead class="table-primary text-center">
+          <tr>
+            <th>#</th>
+            <th>Product</th>
+            <th>Code</th>
+            <th>Width (cm)</th>
+            <th>Height (cm)</th>
+            <th>Sq.ft</th>
+            <th>Unit</th>
+            <th>Unit Price</th>
+            <th>Qty</th>
+            <th>Total Sq.ft</th>
+            <th>Price</th>
+            <th>Remarks</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>
+              <select class="form-select">
+                <option>Pleated Screen</option>
+              </select>
+            </td>
+            <td><input class="form-control" value="SS MESH SINGLE"></td>
+            <td><input class="form-control" value="92.5"></td>
+            <td><input class="form-control" value="204.3"></td>
+            <td><input class="form-control" value="20.34" readonly></td>
+            <td>
+              <select class="form-select">
+                <option>Sq.ft</option>
+              </select>
+            </td>
+            <td><input class="form-control" value="470"></td>
+            <td><input class="form-control" value="1"></td>
+            <td><input class="form-control" value="20.34" readonly></td>
+            <td><input class="form-control" value="9559.80" readonly></td>
+            <td><input class="form-control" value="Main Door"></td>
+            <td class="text-center">
+              <button class="btn btn-sm btn-danger">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ACCESSORIES -->
+  <div class="card mb-4">
+    <div class="card-header d-flex justify-content-between">
+      <strong>Accessories</strong>
+      <button class="btn btn-sm btn-success">+ Add Accessory</button>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-bordered mb-0">
+        <thead class="table-primary text-center">
+          <tr>
+            <th>#</th>
+            <th>Product</th>
+            <th>Code</th>
+            <th>Unit</th>
+            <th>Unit Price</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th>Remarks</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>
+              <select class="form-select">
+                <option>Pleated Curtains</option>
+              </select>
+            </td>
+            <td><input class="form-control" value="K TRACK"></td>
+            <td>
+              <select class="form-select">
+                <option>Running Feet</option>
+              </select>
+            </td>
+            <td><input class="form-control" value="250"></td>
+            <td><input class="form-control" value="10"></td>
+            <td><input class="form-control" value="2500.00" readonly></td>
+            <td><input class="form-control"></td>
+            <td class="text-center">
+              <button class="btn btn-sm btn-danger">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="row justify-content-end">
+    <div class="col-md-4">
+      <div class="card summary-box">
+        <div class="card-body">
+          <div class="mb-2">
+            <label>Total Amount</label>
+            <input class="form-control" value="12059.80" readonly>
+          </div>
+          <div class="mb-2">
+            <label>Transportation</label>
+            <input class="form-control" value="500">
+          </div>
+          <div class="mb-2">
+            <label>GST</label>
+            <select class="form-select">
+              <option>No</option>
+              <option>Yes</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label>GST Total</label>
+            <input class="form-control" value="2170.76" readonly>
+          </div>
+          <div class="mb-2">
+            <label>Discount</label>
+            <input class="form-control" value="0">
+          </div>
+          <div class="mb-2">
+            <label>Net Amount</label>
+            <input class="form-control text-primary fw-bold" value="12559.80" readonly>
+          </div>
+
+          <button class="btn btn-success w-100 mt-3">
+            Save Quotation
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'base_sidebar_admin.html' %}
+{% block page_content %}
+
+<style>
+  main {
+    margin-left: 0 !important;
+  }
+  .table-responsive {
+    max-height: 70vh;
+  }
+  .search-box {
+    max-width: 300px;
+  }
+
+</style>
+
+<div class="container-fluid mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            {{ mode|title }} Employee Login
+        </div>
+
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label>First Name</label>
+                        <input type="text" name="first_name" class="form-control"
+                               value="{{ user.first_name|default:'' }}" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label>Last Name</label>
+                        <input type="text" name="last_name" class="form-control"
+                               value="{{ user.last_name|default:'' }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label>Designation</label>
+                        <select name="designation" class="form-select" required>
+                            {% for d in designations %}
+                            <option value="{{ d.id }}"
+                              {% if reg.designation.id == d.id %}selected{% endif %}>
+                              {{ d }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label>Username</label>
+                        <input type="text" name="username" class="form-control"
+                               value="{{ user.username|default:'' }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Password {% if mode == 'edit' %}(leave blank to keep){% endif %}</label>
+                        <input type="password" name="password" class="form-control">
+                    </div>
+                </div>
+
+                <div class="text-end">
+                    <button class="btn btn-success">Save</button>
+                    <a href="{% url 'empl_login_adm' %}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

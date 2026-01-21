@@ -1,0 +1,108 @@
+{% extends 'base_sidebar_admin.html' %}
+
+{% block page_content %}
+<style>
+  main {
+    margin-left: 0 !important;
+  }
+  .table-responsive {
+    max-height: 70vh;
+  }
+  .search-box {
+    max-width: 300px;
+  }
+
+</style>
+
+<div class="container-fluid mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="fw-semibold mb-0">Product Categories</h4>
+            <small class="text-muted">Manage categories</small>
+        </div>
+
+        <!--
+        <a href="{% url 'cat_add_adm' %}" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Add Category
+        </a>
+        -->
+
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <!-- Controls -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    Show
+                    <select id="entriesSelect" class="form-select d-inline-block w-auto mx-2">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                    entries
+                </div>
+
+                <div class="col-md-6 text-end">
+                    <input type="text" id="searchInput"
+                           class="form-control d-inline-block search-box"
+                           placeholder="Search category">
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle" id="categoryTable">
+                    <thead class="table-primary text-left">
+                        <tr>
+                            <th>#</th>
+                            <th>Category Name</th>
+                            <!--
+                            <th width="180">Actions</th>
+                            -->
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in categories %}
+                        <tr>
+                            <td></td>
+                            <td>{{ c.categ }}</td>
+                            <!--
+                            <td class="text-center">
+                                <a href="{% url 'cat_edit_adm' c.id %}" class="btn btn-sm btn-warning">Edit</a>
+                                <a href="{% url 'cat_delete_adm' c.id %}"
+                                   onclick="return confirm('Delete this category?')"
+                                   class="btn btn-sm btn-danger ms-1">Delete</a>
+                            </td>
+                            -->
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted">No categories found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Footer -->
+            <div class="row mt-3">
+                <div class="col-md-6">
+                    <span id="infoText" class="text-muted"></span>
+                </div>
+                <div class="col-md-6 text-end">
+                    <button class="btn btn-outline-primary btn-sm" id="prevBtn">Previous</button>
+                    <span class="mx-2 fw-semibold" id="pageNumber">1</span>
+                    <button class="btn btn-outline-primary btn-sm" id="nextBtn">Next</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% include "pagination_script.html" %}
+{% endblock %}

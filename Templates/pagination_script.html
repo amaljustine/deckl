@@ -1,0 +1,75 @@
+<script>
+    const searchInput = document.getElementById("searchInput");
+    const entriesSelect = document.getElementById("entriesSelect");
+    const tableBody = document.querySelector("#categoryTable tbody");
+    const rows = Array.from(tableBody.querySelectorAll("tr"));
+    const infoText = document.getElementById("infoText");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const pageNumber = document.getElementById("pageNumber");
+
+    let currentPage = 1;
+
+    function renderTable() {
+        const entries = parseInt(entriesSelect.value);
+        const searchValue = searchInput.value.toLowerCase();
+
+        // Filter rows
+        const filteredRows = rows.filter(row =>
+            row.innerText.toLowerCase().includes(searchValue)
+        );
+
+        const totalEntries = filteredRows.length;
+        const totalPages = Math.ceil(totalEntries / entries) || 1;
+
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        const start = (currentPage - 1) * entries;
+        const end = start + entries;
+
+        // Hide all rows
+        rows.forEach(row => row.style.display = "none");
+
+        // Show paginated rows + serial number
+        filteredRows.slice(start, end).forEach((row, index) => {
+            row.style.display = "";
+            row.cells[0].innerText = start + index + 1;
+        });
+
+        // Info text
+        infoText.innerText = totalEntries === 0
+            ? "No entries found"
+            : `Showing ${start + 1} to ${Math.min(end, totalEntries)} of ${totalEntries} entries`;
+
+        // Pagination buttons
+        pageNumber.innerText = currentPage;
+        prevBtn.disabled = currentPage === 1;
+        nextBtn.disabled = currentPage === totalPages;
+    }
+
+    // Events
+    searchInput.addEventListener("keyup", () => {
+        currentPage = 1;
+        renderTable();
+    });
+
+    entriesSelect.addEventListener("change", () => {
+        currentPage = 1;
+        renderTable();
+    });
+
+    prevBtn.addEventListener("click", () => {
+        if (currentPage > 1) {
+            currentPage--;
+            renderTable();
+        }
+    });
+
+    nextBtn.addEventListener("click", () => {
+        currentPage++;
+        renderTable();
+    });
+
+    // Initial render
+    renderTable();
+</script>

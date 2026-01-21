@@ -1,0 +1,86 @@
+{% extends 'base_sidebar_admin.html' %}
+
+
+
+{% block page_content %}
+<style>
+  main {
+    margin-left: 0 !important;
+  }
+  .table-responsive {
+    max-height: 70vh;
+  }
+  .search-box {
+    max-width: 300px;
+  }
+
+</style>
+
+
+<div class="container-fluid">
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-primary text-white">
+      <h5 class="mb-0">Company Information</h5>
+    </div>
+
+    <div class="card-body">
+      <form method="POST" action="{% url 'company_info_adm' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="row g-3">
+
+          <div class="col-md-6">
+            <label class="form-label">Company Name</label>
+            <input type="text" name="name" value="{{ company.name }}" class="form-control">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">GSTIN</label>
+            <input type="text" name="gstin" value="{{ company.gstin }}" class="form-control">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Phone</label>
+            <input type="text" name="phone" value="{{ company.phone }}" class="form-control">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input type="text" name="email" value="{{ company.email }}" class="form-control">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Website</label>
+            <input type="text" name="web_url" value="{{ company.web_url }}" class="form-control">
+          </div>
+
+          <div class="col-md-12">
+            <label class="form-label">Address</label>
+            <textarea name="address" rows="3" class="form-control">{{ company.address }}</textarea>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Company Logo</label>
+            <input type="file" name="logo" class="form-control">
+          </div>
+
+          {% if company.logo %}
+          <div class="col-md-6 d-flex align-items-center">
+            <img src="{{ company.logo.url }}" class="img-thumbnail" style="max-height:80px;">
+          </div>
+          {% endif %}
+
+        </div>
+
+        <div class="mt-4 text-end">
+          <button class="btn btn-success">
+            {% if company %}Update{% else %}Save{% endif %}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

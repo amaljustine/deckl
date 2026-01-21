@@ -1,0 +1,137 @@
+{% extends 'base_sidebar_admin.html' %}
+{% block page_content %}
+
+<style>
+  main {
+    margin-left: 0 !important;
+  }
+  .table-responsive {
+    max-height: 70vh;
+  }
+  .search-box {
+    max-width: 300px;
+  }
+
+</style>
+
+<div class="container-fluid mt-4">
+
+<div class="d-flex justify-content-between mb-3">
+    <h4>Lead Processing Details</h4>
+    <a href="{% url 'lead_inquiry_add_adm' %}" class="btn btn-primary">
+        + Add Lead
+    </a>
+</div>
+
+<!-- Filters -->
+<form method="get" class="row mb-3">
+    <div class="col-md-3">
+        <select name="status" class="form-select">
+            <option value="">All Status</option>
+            {% for s in statuses %}
+            <option value="{{ s.id }}" {% if status_filter == s.id|stringformat:"s" %}selected{% endif %}>
+                {{ s.lead_stat }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <input type="text" name="phone" value="{{ phone_search }}"
+               class="form-control" placeholder="Search phone">
+    </div>
+
+    <div class="col-md-2">
+        <button class="btn btn-success">Search</button>
+    </div>
+</form>
+
+<div class="table-responsive">
+<table class="table table-bordered table-hover">
+<thead class="table-primary text-center">
+<tr>
+    <th>#</th>
+    <th>Inquiry ID</th>
+    <th>Date</th>
+    <th>Customer</th>
+    <th>Mobile</th>
+    <th>Alt No</th>
+    <th>Status</th>
+    <th>Email</th>
+    <th>Address</th>
+    <th>Lead Source</th>
+    <th>Staff</th>
+    <th>Remark</th>
+    <th>Follow-up</th>
+    <th>Actions</th>
+</tr>
+</thead>
+
+<tbody>
+{% for obj in page_obj %}
+<tr>
+    <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
+    <td>{{ obj.inquiry_id }}</td>
+    <td>{{ obj.inquiry_date }}</td>
+    <td>{{ obj.lead.customer_type }} {{ obj.lead.customer_name }}</td>
+    <td>{{ obj.lead.phone1 }}</td>
+    <td>{{ obj.lead.phone2|default:"-" }}</td>
+
+    <td>
+        <span class="badge"
+              style="background: {{ obj.status.color.lead_stat_col }};">
+            {{ obj.status }}
+        </span>
+    </td>
+
+    <td>{{ obj.lead.email|default:"-" }}</td>
+    <td>{{ obj.lead.address|truncatechars:25 }}</td>
+    <td>{{ obj.lead_sou }}</td>
+    <td>{{ obj.staff }}</td>
+    <td>{{ obj.customer_remark }}</td>
+
+    <td class="text-center">
+        <button class="btn btn-sm btn-info">Add</button>
+        <button class="btn btn-sm btn-secondary">View</button>
+    </td>
+
+    <td class="text-center">
+        <a href="{% url 'lead_inquiry_edit' obj.id %}" class="btn btn-sm btn-warning">Edit</a>
+        <a href="{% url 'lead_inquiry_delete' obj.id %}"
+           onclick="return confirm('Delete this lead?')"
+           class="btn btn-sm btn-danger">Delete</a>
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="14" class="text-center text-muted">No records found</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+
+<!-- Pagination -->
+<div class="d-flex justify-content-between mt-3">
+    <span>
+        Showing {{ page_obj.start_index }} to {{ page_obj.end_index }}
+        of {{ page_obj.paginator.count }} entries
+    </span>
+
+    <div>
+        {% if page_obj.has_previous %}
+            <a class="btn btn-outline-primary btn-sm"
+               href="?page={{ page_obj.previous_page_number }}">Previous</a>
+        {% endif %}
+
+        <span class="mx-2 fw-bold">{{ page_obj.number }}</span>
+
+        {% if page_obj.has_next %}
+            <a class="btn btn-outline-primary btn-sm"
+               href="?page={{ page_obj.next_page_number }}">Next</a>
+        {% endif %}
+    </div>
+</div>
+
+</div>
+{% endblock %}

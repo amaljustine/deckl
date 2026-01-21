@@ -1,0 +1,360 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+    .menu-arrow {
+    transition: transform 0.25s ease;
+}
+
+/* CLOSED state */
+a.collapsed .menu-arrow {
+    transform: rotate(0deg);
+}
+
+/* OPEN state */
+a:not(.collapsed) .menu-arrow {
+    transform: rotate(90deg);
+}
+
+</style>
+
+
+<div class="container-fluid" style="width:120%">
+  <div class="row">
+
+      <!-- 🧭 Sidebar -->
+
+      {% block sidebar %}
+
+      <nav id="sidebar" class="col-lg-2 col-md-3 bg-primary text-white min-vh-100 p-0 sidebar">
+
+          <div class="p-3 border-bottom border-light">
+             {% if company.logo %}
+                <img src="{{ company.logo.url }}" alt="Deckline Logo" class="img-fluid rounded mb-2" style="max-height: 70px; object-fit: contain;">
+             {% else %}
+                <h4 class="fw-bold mb-0">MyLogo</h4>
+             {% endif %}
+          </div>
+
+          <ul class="nav flex-column mt-3">
+              <li class="nav-item">
+                  <a class="nav-link text-white px-3 py-2" href="{% url 'admin_home' %}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+              </li>
+
+              <li class="nav-item">
+                  <a class="nav-link
+                   {% if request.resolver_match.url_name not in 'company_info_admin empl_login_adm empl_login_add_adm empl_login_edit_adm empl_login_delete_adm' %}
+                          collapsed
+                       {% endif %}
+                       text-white px-3 py-2 d-flex justify-content-between align-items-center"
+                     data-bs-toggle="collapse"
+                     aria-expanded="{% if request.resolver_match.url_name in 'company_info_admin empl_login_adm empl_login_add_adm empl_login_edit_adm empl_login_delete_adm' %}true{% else %}false{% endif %}"
+                     href="#settingsMenu">
+                      <span><i class="bi bi-gear-fill me-2"></i>Settings</span>
+                      <i class="bi bi-chevron-right menu-arrow"></i>
+                  </a>
+
+                  <ul class="collapse {% if request.resolver_match.url_name in 'company_info_admin empl_login_adm empl_login_add_adm empl_login_edit_adm empl_login_delete_adm' %}
+                         show
+                       {% endif %} list-unstyled ps-4"
+                      id="settingsMenu">
+                      <li>
+                          <a class="nav-link {% if request.resolver_match.url_name in 'company_info_adm' %}  bg-success text-white fw-semibold shadow-sm {% else %} text-white {% endif %} py-1"
+                             href="{% url 'company_info_adm' %}">
+                          Basic Information
+                          </a>
+                      </li>
+                      <li><a class="nav-link text-white py-1" href="#">Financial Year</a></li>
+                      <li>
+                          <a class="nav-link {% if request.resolver_match.url_name in 'empl_login_adm empl_login_add_adm empl_login_edit_adm empl_login_delete_adm' %}  bg-success text-white fw-semibold shadow-sm {% else %} text-white {% endif %} text-white py-1" href="{% url 'empl_login_adm' %}">
+                              Employee Login
+                          </a>
+                      </li>
+                  </ul>
+              </li>
+
+
+
+              <li class="nav-item">
+                  <a class="nav-link
+                  {% if request.resolver_match.url_name not in 'cat_adm cat_add_adm cat_edit_adm cat_delete_adm prod_adm prod_add_adm prod_edit_adm prod_delete_adm' %}
+                          collapsed
+                       {% endif %}
+                  text-white px-3 py-2 d-flex justify-content-between align-items-center"
+                     data-bs-toggle="collapse"
+                      aria-expanded="{% if request.resolver_match.url_name in 'cat_adm cat_add_adm cat_edit_adm cat_delete_adm prod_adm prod_add_adm prod_edit_adm prod_delete_adm' %}
+                      true
+                      {% else %}
+                      false
+                      {% endif %}"
+                     href="#featuredProducts">
+                    <span><i class="bi bi-box-seam me-2"></i>Featured Products</span>
+                    <i class="bi bi-chevron-right menu-arrow"></i>
+                  </a>
+
+                  <ul class="collapse
+                  {% if request.resolver_match.url_name in 'cat_adm cat_add_adm cat_edit_adm cat_delete_adm prod_adm prod_add_adm prod_edit_adm prod_delete_adm' %}
+                         show
+                       {% endif %}
+                       list-unstyled ps-4" id="featuredProducts">
+                      <li>
+                          <a class="nav-link
+                          {% if request.resolver_match.url_name in 'cat_adm cat_add_adm cat_edit_adm cat_delete_adm' %}  bg-success text-white fw-semibold shadow-sm {% else %} text-white {% endif %} py-1" href="{% url 'cat_adm' %}">
+                              Product Category
+                          </a>
+                      </li>
+
+                      <li>
+                          <a class="nav-link {% if request.resolver_match.url_name not in 'prod_adm prod_add_adm prod_edit_adm prod_delete_adm' %}
+                            collapsed
+                            {% endif %} text-white py-1 d-flex justify-content-between align-items-center"
+                             data-bs-toggle="collapse"
+                             href="#manageProducts">
+                              <span>Manage Products</span>
+                              <i class="bi bi-chevron-right menu-arrow"></i>
+                          </a>
+
+                          <ul class="collapse
+                          {% if request.resolver_match.url_name in 'prod_adm prod_add_adm prod_edit_adm prod_delete_adm' %}
+                         show
+                       {% endif %}
+                       list-unstyled ps-3" id="manageProducts">
+                               {% for cat in product_categories %}
+                              <li>
+                                  <a class="nav-link
+                                  {% if request.resolver_match.url_name == 'prod_adm' and request.resolver_match.kwargs.pk == cat.id %}
+                                    bg-success text-white fw-semibold shadow-sm
+                                  {% else %} text-white {% endif %} py-1"
+                                     href="{% url 'prod_adm' cat.id %}">{{ cat.categ }}</a>
+                              </li>
+                               {% empty %}
+                              <li><a class="nav-link text-white py-1" href="#">No Categories</a></li>
+                              {% endfor %}
+                          </ul>
+                      </li>
+
+                  </ul>
+              </li>
+
+
+
+              <li class="nav-item">
+                  <a class="nav-link
+                   {% if request.resolver_match.url_name not in 'lead_adm lead_add_adm lead_edit_adm lead_delete_adm' %}
+                          collapsed
+                       {% endif %}
+                       text-white px-3 py-2 d-flex justify-content-between align-items-center"
+                     data-bs-toggle="collapse"
+                     aria-expanded="{% if request.resolver_match.url_name in 'lead_adm lead_add_adm lead_edit_adm lead_delete_adm' %}true{% else %}false{% endif %}"
+                     href="#leadMenu">
+                      <span><i class="bi bi-gear-fill me-2"></i>Lead Details</span>
+                      <i class="bi bi-chevron-right menu-arrow"></i>
+                  </a>
+
+                  <ul class="collapse {% if request.resolver_match.url_name in 'lead_adm lead_add_adm lead_edit_adm lead_delete_adm' %}
+                         show
+                       {% endif %} list-unstyled ps-4"
+                      id="leadMenu">
+                      <li>
+                          <a class="nav-link {% if request.resolver_match.url_name in 'lead_adm lead_add_adm lead_edit_adm lead_delete_adm' %}  bg-success text-white fw-semibold shadow-sm {% else %} text-white {% endif %} py-1"
+                             href="{% url 'lead_adm' %}">
+                               Leads
+                          </a>
+                      </li>
+
+                  </ul>
+              </li>
+
+
+              <li class="nav-item">
+                  <a class="nav-link text-white px-3 py-2 d-flex justify-content-between align-items-center"
+                     data-bs-toggle="collapse"
+                     href="#quotationn">
+                    <span><i class="bi bi-file-earmark-text me-2"></i>Quotation</span>
+                    <i class="bi bi-chevron-right menu-arrow"></i>
+                  </a>
+
+                  <ul class="collapse list-unstyled ps-4" id="quotationn">
+
+                        <li>
+                          <a class="nav-link text-white py-1 d-flex justify-content-between align-items-center" data-bs-toggle="collapse"
+                             href="#addQuotationn">
+                              <span>Add Quotation</span>
+                              <i class="bi bi-chevron-right menu-arrow"></i>
+                          </a>
+
+                          <ul class="collapse list-unstyled ps-3" id="addQuotationn">
+                              <li><a class="nav-link text-white py-1" href="#">Curtains & Drapes</a></li>
+                              <li><a class="nav-link text-white py-1" href="#">Wallpapers</a></li>
+                              <li><a class="nav-link text-white py-1" href="#">Window Blinds</a></li>
+                              <li><a class="nav-link text-white py-1" href="#">Mosquito Nets</a></li>
+                              <li><a class="nav-link text-white py-1" href="#">Sofas & Furnitures</a></li>
+                          </ul>
+                      </li>
+
+                      <li>
+                          <a class="nav-link text-white py-1" href="#">View Quotation</a>
+                      </li>
+                  </ul>
+              </li>
+
+
+              <li class="nav-item">
+                  <a class="nav-link {% if request.resolver_match.url_name == 'transaction_br_adm' %} bg-success text-white fw-semibold shadow-sm {% else %} text-white {% endif %} px-3 py-2"
+                   href="#"><i class="bi bi-cart-check me-2"></i>Purchase</a>
+              </li>
+
+
+              <li class="nav-item">
+                  <a class="nav-link {% if request.resolver_match.url_name not in 'employee_hr_mng_adm employee_add_hr_adm employee_edit_hr_adm employee_delete_hr_adm' %}
+                          collapsed
+                       {% endif %} text-white px-3 py-2 d-flex justify-content-between align-items-center"
+                     data-bs-toggle="collapse"
+                     aria-expanded="{% if request.resolver_match.url_name in 'employee_hr_mng_adm employee_add_hr_adm employee_edit_hr_adm employee_delete_hr_adm' %}true{% else %}false{% endif %}"
+                     href="#hrMenu">
+                      <span><i class="bi bi-people-fill me-2"></i>HR</span>
+                      <i class="bi bi-chevron-right menu-arrow"></i>
+                  </a>
+
+                  <ul class="collapse list-unstyled ps-4 {% if request.resolver_match.url_name in 'employee_hr_mng_adm employee_add_hr_adm employee_edit_hr_adm employee_delete_hr_adm' %}
+                         show
+                       {% endif %}" id="hrMenu">
+                      <li><a class="nav-link {% if request.resolver_match.url_name in 'employee_hr_mng_adm employee_add_hr_adm employee_edit_hr_adm employee_delete_hr_adm' %}  bg-success text-white fw-semibold shadow-sm {% else %} text-white {% endif %}  py-1"
+                             href="{% url 'employee_hr_mng_adm' %}">Manage Employee</a></li>
+                  </ul>
+              </li>
+
+
+              <li class="nav-item dropdown">
+                  <a class="nav-link text-white px-3 py-2 d-flex justify-content-between align-items-center" data-bs-toggle="collapse"
+                     href="#reportsMenu">
+                      <span><i class="bi bi-bar-chart-fill me-2"></i>Reports</span>
+                      <i class="bi bi-chevron-right menu-arrow"></i>
+                  </a>
+                  <ul class="collapse list-unstyled ps-4" id="reportsMenu">
+                      <li><a class="nav-link text-white py-1" href="#">Quotation Reports</a></li>
+                      <li><a class="nav-link text-white py-1" href="#">Leads Reports</a></li>
+                      <li><a class="nav-link text-white py-1" href="#">Customer Reports</a></li>
+                  </ul>
+              </li>
+
+
+               <li class="nav-item dropdown">
+                  <a class="nav-link text-white px-3 py-2 d-flex justify-content-between align-items-center" data-bs-toggle="collapse"
+                     href="#controlMenu">
+                      <span><i class="bi bi-sliders me-2"></i>Control Panel</span>
+                      <i class="bi bi-chevron-right menu-arrow"></i>
+                  </a>
+                  <ul class="collapse list-unstyled ps-4" id="controlMenu">
+                      <li><a class="nav-link text-white py-1" href="#">Backup</a></li>
+                  </ul>
+              </li>
+
+
+              <li class="nav-item">
+                  <a class="nav-link {% if request.resolver_match.url_name == 'logo_br_adm' %} bg-success text-white fw-semibold shadow-sm {% else %} text-white {% endif %} px-3 py-2"
+                   href="#">
+                      <i class="bi bi-image-fill me-2"></i>Logo
+                  </a>
+              </li>
+
+              <li class="nav-item">
+                  <a class="nav-link text-white px-3 py-2" href="{% url 'logout' %}" onclick="return confirm('Are you sure you want to logout?')">
+                      <i class="bi bi-box-arrow-right me-2"></i>Logout
+                  </a>
+              </li>
+          </ul>
+      </nav>
+
+      {% endblock sidebar %}
+
+      <!-- 📄 Main Content -->
+      <main class="col-lg-10 col-md-9 p-4">
+          {% block page_content %}
+          <h3 class="fw-bold text-primary">Welcome to Admin Dashboard</h3>
+          <p class="text-muted">Select a menu item from the sidebar to view details here.</p>
+          {% endblock %}
+      </main>
+
+      <!-- Dark overlay for mobile sidebar -->
+      <div id="overlay" class="overlay"></div>
+  </div>
+</div>
+
+<style>
+  /* Sidebar responsiveness */
+  @media (max-width: 991.98px) {
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -250px;
+      width: 250px;
+      height: 100%;
+      z-index: 1030;
+      transition: all 0.3s ease;
+    }
+
+    .sidebar.show {
+      left: 0;
+    }
+
+    /* Overlay visible only on small screens */
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1020;
+    }
+
+    .overlay.show {
+      display: block;
+    }
+  }
+
+  /* Dropdown hover effect */
+  .dropdown-item:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+
+    // Add toggle button dynamically
+    const toggleButton = document.createElement('button');
+    toggleButton.className = 'btn btn-outline-primary d-lg-none my-3';
+    toggleButton.textContent = '☰ Menu';
+    toggleButton.addEventListener('click', () => {
+      sidebar.classList.toggle('show');
+      overlay.classList.toggle('show');
+    });
+
+    const main = document.querySelector('main');
+    if (main) main.prepend(toggleButton);
+
+    // Hide sidebar when clicking outside (on overlay)
+    overlay.addEventListener('click', () => {
+      sidebar.classList.remove('show');
+      overlay.classList.remove('show');
+    });
+
+    // Hide overlay when resizing to large screens
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 992) {
+        sidebar.classList.remove('show');
+        overlay.classList.remove('show');
+      }
+    });
+  });
+</script>
+{% endblock %}

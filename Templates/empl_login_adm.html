@@ -1,0 +1,56 @@
+{% extends 'base_sidebar_admin.html' %}
+{% block page_content %}
+
+<style>
+  main {
+    margin-left: 0 !important;
+  }
+  .table-responsive {
+    max-height: 70vh;
+  }
+  .search-box {
+    max-width: 300px;
+  }
+
+</style>
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between mb-3">
+        <h4>Employee Login</h4>
+        <a href="{% url 'empl_login_add_adm' %}" class="btn btn-success">
+            Add Employee Login
+        </a>
+    </div>
+
+    <table class="table table-bordered table-hover">
+        <thead class="table-primary">
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Designation</th>
+                <th>Username</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in employees %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ e.user.first_name }} {{ e.user.last_name }}</td>
+                <td>{{ e.designation }}</td>
+                <td>{{ e.user.username }}</td>
+                <td>
+                    <a href="{% url 'empl_login_edit_adm' e.user.id %}" class="btn btn-sm btn-warning">Edit</a>
+                    <a href="{% url 'empl_login_delete_adm' e.user.id %}"
+                       class="btn btn-sm btn-danger"
+                       onclick="return confirm('Are you sure?')">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center">No records found</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

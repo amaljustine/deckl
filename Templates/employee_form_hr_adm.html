@@ -1,0 +1,160 @@
+{% extends 'base_sidebar_admin.html' %}
+
+
+{% block page_content %}
+
+<style>
+  .form-label {
+    font-weight: 600;
+  }
+  .card {
+    border-radius: 12px;
+  }
+
+
+  main { margin-left: 0 !important; }
+  .table-responsive { max-height: 70vh; }
+  .search-box { min-width: 300px; }
+  .action-buttons { gap: 8px; }
+
+</style>
+
+<div class="container-fluid px-4">
+  <div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+      <h5 class="mb-0">
+        {% if mode == 'add' %}Add Employee{% else %}Edit Employee{% endif %}
+      </h5>
+    </div>
+
+    <div class="card-body">
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% if mode == 'add' %}
+        <!-- USER LOGIN DETAILS -->
+        <h6 class="mb-3 text-secondary">Login Details</h6>
+        <div class="row mb-3">
+
+          <div class="col-md-4">
+            <label class="form-label">First Name</label>
+            <input type="text" name="f_n" class="form-control" required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Last Name</label>
+            <input type="text" name="l_n" class="form-control" required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Username</label>
+            <input type="text" name="username" class="form-control" required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Password</label>
+            <input type="password" name="password" class="form-control" required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control">
+          </div>
+
+
+        </div>
+        <hr>
+        {% endif %}
+
+        <!-- EMPLOYEE DETAILS -->
+        <h6 class="mb-3 text-secondary">Employee Information</h6>
+
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <label class="form-label">Employee ID</label>
+            {{ form.employee_id }}
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Joining Date</label>
+            {{ form.joining_date }}
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Date of Birth</label>
+            {{ form.dob }}
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <label class="form-label">Primary Phone</label>
+            {{ form.phone1 }}
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Alternate Phone</label>
+            {{ form.phone2 }}
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Designation</label>
+            {{ form.designation }}
+          </div>
+        </div>
+
+        <div class="row mb-3">
+
+          <div class="col-md-8">
+            <label class="form-label">Address</label>
+            {{ form.address }}
+          </div>
+        </div>
+
+        <!-- ID DETAILS -->
+        <h6 class="mb-3 text-secondary">ID & Documents</h6>
+
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <label class="form-label">ID Card Type</label>
+            {{ form.id_card_type }}
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">ID Card Number</label>
+            {{ form.id_card_number }}
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Photo</label>
+            {{ form.photo }}
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">ID Proof</label>
+            {{ form.id_proof }}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Other Document</label>
+            {{ form.other_document }}
+          </div>
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="text-end mt-4">
+          <button type="submit" class="btn btn-success px-4">
+            {% if mode == 'add' %}Save Employee{% else %}Update Employee{% endif %}
+          </button>
+          <a href="{% url 'employee_hr_mng_adm' %}" class="btn btn-secondary ms-2">
+            Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

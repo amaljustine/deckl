@@ -1,0 +1,51 @@
+{% extends 'base_sidebar_admin.html' %}
+
+{% block page_content %}
+
+<style>
+  main {
+    margin-left: 0 !important;
+  }
+  .table-responsive {
+    max-height: 70vh;
+  }
+  .search-box {
+    max-width: 300px;
+  }
+
+</style>
+
+<div class="container mt-4" style="max-width:600px">
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                {% if mode == 'add' %}Add Category{% else %}Edit Category{% endif %}
+            </h5>
+        </div>
+
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label">Category Name</label>
+                    <input type="text"
+                           name="categ"
+                           class="form-control"
+                           value="{{ category.categ|default:'' }}"
+                           required>
+                </div>
+
+                <div class="text-end">
+                    <button class="btn btn-success">
+                        {% if mode == 'add' %}Save{% else %}Update{% endif %}
+                    </button>
+                    <a href="{% url 'cat_adm' %}" class="btn btn-secondary ms-2">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

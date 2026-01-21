@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Staff Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+<nav class="navbar navbar-dark bg-primary px-3">
+    <span class="navbar-brand">Staff Dashboard</span>
+    <a href="{% url 'logout' %}" onclick="return confirm('Are you sure?')" class="btn btn-outline-light btn-sm">Logout</a>
+</nav>
+
+<div class="container mt-5">
+    <div class="alert alert-info">
+        Welcome <strong>{{ request.user.username }}</strong> (Staff)
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card p-3 shadow-sm">My Tasks</div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-3 shadow-sm">Profile</div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

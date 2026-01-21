@@ -1,0 +1,67 @@
+{% extends 'base_sidebar_admin.html' %}
+{% block page_content %}
+
+<style>
+  main {
+    margin-left: 0 !important;
+  }
+  .table-responsive {
+    max-height: 70vh;
+  }
+  .search-box {
+    max-width: 300px;
+  }
+
+</style>
+
+<div class="container-fluid mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">{{ title }}</h5>
+        </div>
+
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Customer Type</label>
+                        {{ form.customer_type }}
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label">Customer Name</label>
+                        {{ form.customer_name }}
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Mobile</label>
+                        {{ form.phone1 }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Alternate Mobile</label>
+                        {{ form.phone2 }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Email</label>
+                        {{ form.email }}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Address</label>
+                    {{ form.address }}
+                </div>
+
+                <div class="text-end">
+                    <button class="btn btn-success px-4">Save</button>
+                    <a href="{% url 'lead_adm' %}" class="btn btn-secondary ms-2">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

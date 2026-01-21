@@ -1,0 +1,86 @@
+{% extends "base_sidebar_admin.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block page_content %}
+
+<style>
+  main {
+    margin-left: 0 !important;
+  }
+  .table-responsive {
+    max-height: 70vh;
+  }
+  .search-box {
+    max-width: 300px;
+  }
+
+</style>
+
+<div class="container-fluid">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">{{ title }}</h5>
+        </div>
+
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="row">
+                    <!-- Inquiry ID -->
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Inquiry ID</label>
+                        {{ form.inquiry_id }}
+                    </div>
+
+                    <!-- Inquiry Date -->
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Inquiry Date</label>
+                        {{ form.inquiry_date }}
+                    </div>
+
+                    <!-- Status -->
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Status</label>
+                        {{ form.status }}
+                    </div>
+
+                    <!-- Customer Name -->
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Customer Name</label>
+                        {{ form.lead }}
+                    </div>
+
+                    <!-- Lead Source -->
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Lead Source</label>
+                        {{ form.lead_sou }}
+                    </div>
+
+                    <!-- Assigned Staff -->
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Assigned Staff</label>
+                        {{ form.staff}}
+                    </div>
+
+                    <!-- Customer Remark -->
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label">Customer Remark</label>
+                        {{ form.customer_remark }}
+                    </div>
+                </div>
+
+                <div class="text-end">
+                    <a href="{% url 'lead_adm' %}" class="btn btn-secondary">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-success">
+                        Save
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock page_content %}
