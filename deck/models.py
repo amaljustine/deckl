@@ -1,3 +1,4 @@
+from django.utils import timezone
 from django.db import models
 from django.contrib.auth.models import User
 
@@ -32,6 +33,9 @@ class Registration(models.Model):
     user_role = models.CharField(max_length = 50, null = True)
     designation = models.ForeignKey(Designation, on_delete = models.CASCADE, null = True)
     user = models.OneToOneField(User, on_delete = models.CASCADE, null = True)
+
+    def __str__(self):
+        return self.user.username if self.user else "No User"
 
 
 class Company(models.Model):
@@ -104,15 +108,41 @@ class Lead_status(models.Model):
     def __str__(self):
         return self.lead_stat
 
+class Staff(models.Model):
+    staff_name = models.CharField(max_length=100, blank=True, null=True)
+
+    def __str__(self):
+        return self.staff_name
 
 class Lead(models.Model):
+    ORDER_CHOICES = [
+        ('confirmed', 'Lead Confirmed'),
+        ('scheduled', 'Meeting Scheduled'),
+        ('not_conected', 'Caller not answered/Out of reached/Switched'),
+        ('store_visit', 'He said he will vist the store'),
+        ('call_back', 'He said he will call back'),
+        ('not_instrested', 'Not intrested'),
+        ('order_taken', 'Order Taken'),
+    ]
+
+    order = models.CharField(max_length=50, choices=ORDER_CHOICES, null=True,blank=True)
     customer_name = models.CharField(max_length=100, null=True)
     phone1 = models.CharField(max_length=100, null=True)
     phone2 = models.CharField(max_length=100, null=True)
     email = models.CharField(max_length=150, null=True)
     address = models.TextField(max_length=600, null=True)
     customer_type = models.ForeignKey(Customer_type, on_delete=models.CASCADE, null=True, related_name = 'lead_to_customer_type')
+    staff = models.ForeignKey(Registration, on_delete=models.CASCADE,null=True, blank=True)
+    lead_source = models.CharField(max_length=100, null=True,blank=True)
+    remark = models.CharField(max_length=250, null=True,blank=True)
+    inquiry_date = models.DateField(null=True)
+    
+    
 
+
+
+    def __str__(self):
+        return self.customer_name
 
 class Lead_inquiry(models.Model):
     inquiry_id = models.CharField(max_length=100, null=True)
@@ -126,3 +156,71 @@ class Lead_inquiry(models.Model):
 
 
 
+# class Quotation(models.Model):
+#     quotation_id = models.CharField(max_length=100, null=True)
+#     product_name = 
+
+class Quotation(models.Model):
+    CATEGORY_CHOICES = [
+        ('curtains', 'Curtains'),
+        ('wallpaper', 'Wallpaper'),
+        ('blinds', 'Window Blinds'),
+        ('mosquito-nets', 'Mosquito Nets'),
+        ('sofas-furnitures', 'Sofas & Furnitures'),
+    ]
+
+    category = models.CharField(max_length=50, choices=CATEGORY_CHOICES, null=True,
+    blank=True)
+    quotation_no = models.CharField(max_length=50, unique=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    customer = models.ForeignKey(Lead, on_delete=models.SET_NULL, null=True, related_name='quotation_customer')
+    total_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    transportation = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    gst = models.BooleanField(default=False)
+    gst_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    discount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    net_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    
+
+    def save(self, *args, **kwargs):
+        if not self.quotation_no:
+            now = timezone.now()
+            year = now.year
+            month = str(now.month).zfill(2)
+
+            last_quotation = Quotation.objects.filter(
+                created_at__year=year,
+                created_at__month=month
+            ).order_by('id').last()
+
+            if last_quotation:
+                last_number = int(last_quotation.quotation_no.split('/')[-1])
+                next_number = last_number + 1
+            else:
+                next_number = 1
+
+            self.quotation_no = f"DLW000/{year}/{month}/{next_number}"
+
+        super().save(*args, **kwargs)
+
+
+class QuotedProduct(models.Model):
+    quotation = models.ForeignKey(Quotation,  on_delete=models.CASCADE)
+    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+
+    width = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    height = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    sq_ft = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+
+    unit = models.CharField(max_length=20)
+    unit_price = models.DecimalField(max_digits=10, decimal_places=2)
+    qty = models.PositiveIntegerField(default=1)
+
+    total_sq_ft = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    price = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+
+    remarks = models.CharField(max_length=255, blank=True)
+    is_accessory = models.BooleanField(default=False)
+    gst_amount = models.DecimalField(max_digits=10, decimal_places=2, null=True, default=0)
+    material = models.CharField(max_length=100, blank=True, null=True)
+    

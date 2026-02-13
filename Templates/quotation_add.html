@@ -2,6 +2,9 @@
 {% block page_content %}
 
 <style>
+  main {
+    margin-left: 0 !important;
+  }
   .table-responsive {
     max-height: 65vh;
   }
@@ -14,21 +17,65 @@
   }
 </style>
 
+<form method="post" action="{% url 'quotation_add' category %}">
+{% csrf_token %}
+
 <div class="container-fluid mt-4">
 
-  <!-- PAGE HEADER -->
+  <!-- HEADER -->
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h4>Add Quotation</h4>
-    <a href="{% url 'quotation_list' %}" class="btn btn-secondary">
-      Back
-    </a>
+    <a href="{% url 'quotation_add' category %}" class="btn btn-secondary">Back</a>
+  </div>
+
+  <!-- CUSTOMER DETAILS -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="row g-3">
+
+        <div class="col-md-3">
+          <label class="form-label">Quotation No</label>
+          <input class="form-control" value="{{ quotation.quotation_no }}" readonly>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Date</label>
+          <input type="date" class="form-control" value="{% now 'Y-m-d' %}">
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Customer</label>
+          <select id="customerSelect" name="customer" class="form-select" required>
+            <option value="">Select Customer</option>
+            {% for c in customers %}
+            <option value="{{ c.id }}"
+              data-mobile="{{ c.phone1 }}"
+              data-address="{{ c.address }}">
+              {{ c.customer_name }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Mobile</label>
+          <input id="customerMobile" class="form-control" readonly>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Address</label>
+          <input id="customerAddress" class="form-control" readonly>
+        </div>
+
+      </div>
+    </div>
   </div>
 
   <!-- QUOTATION ITEMS -->
   <div class="card mb-4">
     <div class="card-header d-flex justify-content-between">
       <strong>Quotation Items</strong>
-      <button class="btn btn-sm btn-success">+ Add Item</button>
+      <button type="button" class="btn btn-sm btn-success add-item-btn">+ Add Item</button>
     </div>
 
     <div class="table-responsive">
@@ -40,40 +87,57 @@
             <th>Code</th>
             <th>Width (cm)</th>
             <th>Height (cm)</th>
-            <th>Sq.ft</th>
+            <th>Meter (m²)</th>
             <th>Unit</th>
             <th>Unit Price</th>
             <th>Qty</th>
-            <th>Total Sq.ft</th>
+            <th>Total Meter (m²)</th>
             <th>Price</th>
             <th>Remarks</th>
             <th>Action</th>
           </tr>
         </thead>
+
         <tbody>
           <tr>
             <td>1</td>
+
             <td>
-              <select class="form-select">
-                <option>Pleated Screen</option>
+              <select name="product_id[]" class="form-select product-select">
+                <option value="">Select Product</option>
+                {% for p in quotation_products %}
+                <option value="{{ p.id }}"
+                  data-code="{{ p.code }}"
+                  data-unit="{{ p.unit }}"
+                  data-price="{{ p.unit_price }}"
+                  data-tax="{{ p.tax_perc|default:"0" }}">
+                  {{ p.name }}
+                </option>
+                {% endfor %}
               </select>
             </td>
-            <td><input class="form-control" value="SS MESH SINGLE"></td>
-            <td><input class="form-control" value="92.5"></td>
-            <td><input class="form-control" value="204.3"></td>
-            <td><input class="form-control" value="20.34" readonly></td>
-            <td>
-              <select class="form-select">
-                <option>Sq.ft</option>
-              </select>
-            </td>
-            <td><input class="form-control" value="470"></td>
-            <td><input class="form-control" value="1"></td>
-            <td><input class="form-control" value="20.34" readonly></td>
-            <td><input class="form-control" value="9559.80" readonly></td>
-            <td><input class="form-control" value="Main Door"></td>
+
+            <td><input class="form-control code-input" readonly></td>
+
+            <td><input name="width[]" class="form-control"></td>
+            <td><input name="height[]" class="form-control"></td>
+
+            <td><input name="meter[]" class="form-control" readonly></td>
+
+            <td><input name="unit[]" class="form-control unit-input" readonly></td>
+
+            <td><input name="unit_price[]" class="form-control price-input"></td>
+
+            <td><input name="qty[]" class="form-control"></td>
+
+            <td><input name="total_meter[]" class="form-control" readonly></td>
+
+            <td><input name="price[]" class="form-control" readonly></td>
+
+            <td><input name="remarks[]" class="form-control"></td>
+
             <td class="text-center">
-              <button class="btn btn-sm btn-danger">Delete</button>
+              <button type="button" class="btn btn-sm btn-danger">Delete</button>
             </td>
           </tr>
         </tbody>
@@ -85,7 +149,7 @@
   <div class="card mb-4">
     <div class="card-header d-flex justify-content-between">
       <strong>Accessories</strong>
-      <button class="btn btn-sm btn-success">+ Add Accessory</button>
+      <button type="button" class="btn btn-sm btn-success add-accessory-btn">+ Add Accessory</button>
     </div>
 
     <div class="table-responsive">
@@ -103,26 +167,34 @@
             <th>Action</th>
           </tr>
         </thead>
+
         <tbody>
           <tr>
             <td>1</td>
+
             <td>
-              <select class="form-select">
-                <option>Pleated Curtains</option>
+              <select name="accessory_id[]" class="form-select accessory-select">
+                <option value="">Select Accessory</option>
+                {% for p in accessory_products %}
+                <option value="{{ p.id }}"
+                  data-code="{{ p.code }}"
+                  data-unit="{{ p.unit }}"
+                  data-price="{{ p.unit_price }}">
+                  {{ p.name }}
+                </option>
+                {% endfor %}
               </select>
             </td>
-            <td><input class="form-control" value="K TRACK"></td>
-            <td>
-              <select class="form-select">
-                <option>Running Feet</option>
-              </select>
-            </td>
-            <td><input class="form-control" value="250"></td>
-            <td><input class="form-control" value="10"></td>
-            <td><input class="form-control" value="2500.00" readonly></td>
-            <td><input class="form-control"></td>
+
+            <td><input class="form-control code-input" readonly></td>
+            <td><input name="acc_unit[]" class="form-control unit-input" readonly></td>
+            <td><input name="acc_price[]" class="form-control price-input"></td>
+            <td><input name="acc_qty[]" class="form-control"></td>
+            <td><input name="acc_total[]" class="form-control" readonly></td>
+            <td><input name="acc_remarks[]" class="form-control"></td>
+
             <td class="text-center">
-              <button class="btn btn-sm btn-danger">Delete</button>
+              <button type="button" class="btn btn-sm btn-danger">Delete</button>
             </td>
           </tr>
         </tbody>
@@ -135,41 +207,165 @@
     <div class="col-md-4">
       <div class="card summary-box">
         <div class="card-body">
-          <div class="mb-2">
-            <label>Total Amount</label>
-            <input class="form-control" value="12059.80" readonly>
-          </div>
-          <div class="mb-2">
-            <label>Transportation</label>
-            <input class="form-control" value="500">
-          </div>
-          <div class="mb-2">
-            <label>GST</label>
-            <select class="form-select">
-              <option>No</option>
-              <option>Yes</option>
-            </select>
-          </div>
-          <div class="mb-2">
-            <label>GST Total</label>
-            <input class="form-control" value="2170.76" readonly>
-          </div>
-          <div class="mb-2">
-            <label>Discount</label>
-            <input class="form-control" value="0">
-          </div>
-          <div class="mb-2">
-            <label>Net Amount</label>
-            <input class="form-control text-primary fw-bold" value="12559.80" readonly>
-          </div>
 
-          <button class="btn btn-success w-100 mt-3">
-            Save Quotation
-          </button>
+          <label>Total Amount</label>
+          <input name="total_amount" class="form-control mb-2" readonly>
+
+          <label>Transportation</label>
+          <input name="transportation" class="form-control mb-2" value="0">
+
+          <label>GST</label>
+          <select name="gst" class="form-select mb-2">
+            <option>No</option>
+            <option>Yes</option>
+          </select>
+
+          <label>GST Total</label>
+          <input name="gst_total" class="form-control mb-2" readonly>
+
+          <label>Discount</label>
+          <input name="discount" class="form-control mb-2" value="0">
+
+          <label>Net Amount</label>
+          <input name="net_amount" class="form-control fw-bold text-primary" readonly>
+
+          <button class="btn btn-success w-100 mt-3">Save Quotation</button>
+
         </div>
       </div>
     </div>
   </div>
 
 </div>
+
+<script>
+/* CUSTOMER */
+customerSelect.addEventListener('change', function(){
+  const opt = this.options[this.selectedIndex];
+  customerMobile.value = opt.dataset.mobile || '';
+  customerAddress.value = opt.dataset.address || '';
+});
+
+/* PRODUCT / ACCESSORY SELECT */
+document.addEventListener('change', e => {
+  if(e.target.classList.contains('product-select') || e.target.classList.contains('accessory-select')){
+    const row = e.target.closest('tr');
+    const opt = e.target.options[e.target.selectedIndex];
+
+    row.querySelector('.code-input').value = opt.dataset.code || '';
+    row.querySelector('.unit-input').value = opt.dataset.unit || '';
+    row.querySelector('.price-input').value = opt.dataset.price || '';
+    // store tax rate for GST calculation
+    if(opt.dataset.tax) {
+      row.dataset.tax = opt.dataset.tax;  // products only, accessories can ignore
+    } else {
+      row.dataset.tax = 0;
+    }
+    calculateRow(row);
+  }
+});
+
+/* AUTO CALC */
+document.addEventListener('input', e => {
+  const row = e.target.closest('tr');
+  if(row) calculateRow(row);
+});
+
+function calculateRow(row){
+  const isAccessory = row.querySelector('input[name="acc_total[]"]') !== null;
+  
+  if(!isAccessory){
+    const w = parseFloat(row.querySelector('input[name="width[]"]')?.value) || 0;
+    const h = parseFloat(row.querySelector('input[name="height[]"]')?.value) || 0;
+    const q = parseFloat(row.querySelector('input[name="qty[]"]')?.value) || 0;
+    const up = parseFloat(row.querySelector('input[name="unit_price[]"]')?.value) || 0;
+
+    const meterInput = row.querySelector('input[name="meter[]"]');
+    const totalMeterInput = row.querySelector('input[name="total_meter[]"]');
+    const priceInput = row.querySelector('input[name="price[]"]');
+
+    const meter = (w * h) / 10000;
+    meterInput.value = meter.toFixed(2);
+    totalMeterInput.value = (meter * q).toFixed(2);
+    priceInput.value = (meter * q * up).toFixed(2);
+
+  } else {
+    const aq = parseFloat(row.querySelector('input[name="acc_qty[]"]')?.value) || 0;
+    const ap = parseFloat(row.querySelector('input[name="acc_price[]"]')?.value) || 0;
+    const at = row.querySelector('input[name="acc_total[]"]');
+    at.value = (aq * ap).toFixed(2);
+  }
+
+  updateSummary();
+}
+
+/* ADD / DELETE ROW */
+function addRow(btn, cls){
+  document.querySelector(btn).onclick = () => {
+    const tbody = document.querySelector(cls).closest('tbody');
+    const row = tbody.querySelector('tr').cloneNode(true);
+    row.querySelectorAll('input').forEach(i => i.value = '');
+    row.querySelectorAll('select').forEach(s => s.selectedIndex = 0);
+    row.dataset.tax = 0; // reset tax
+    tbody.appendChild(row);
+  }
+}
+addRow('.add-item-btn', '.product-select');
+addRow('.add-accessory-btn', '.accessory-select');
+
+document.addEventListener('click', e => {
+  if(e.target.closest('.btn-danger')){
+    const row = e.target.closest('tr');
+    if(row.parentElement.children.length > 1){
+      row.remove();
+      updateSummary();
+    }
+  }
+});
+
+/* SUMMARY */
+function updateSummary(){
+  let total = 0;
+  let gstTotal = 0;
+
+  // Products
+  document.querySelectorAll('input[name="price[]"]').forEach(i => {
+    const row = i.closest('tr');
+    const price = parseFloat(i.value) || 0;
+    const taxRate = parseFloat(row.dataset.tax || 0);
+    total += price;
+    gstTotal += price * (taxRate/100);
+  });
+
+  // Accessories
+  document.querySelectorAll('input[name="acc_total[]"]').forEach(i => {
+    total += parseFloat(i.value) || 0;
+  });
+
+  const totalInput = document.querySelector('input[name="total_amount"]');
+  const transportInput = document.querySelector('input[name="transportation"]');
+  const discountInput = document.querySelector('input[name="discount"]');
+  const netInput = document.querySelector('input[name="net_amount"]');
+  const gstTotalInput = document.querySelector('input[name="gst_total"]');
+
+  const transport = parseFloat(transportInput.value) || 0;
+  const discount = parseFloat(discountInput.value) || 0;
+  const gstEnabled = document.querySelector('select[name="gst"]').value === 'Yes';
+  const gst = gstEnabled ? gstTotal : 0;
+
+  totalInput.value = total.toFixed(2);
+  gstTotalInput.value = gst.toFixed(2);
+  netInput.value = (total + transport + gst - discount).toFixed(2);
+}
+
+document.querySelectorAll(
+  'input[name="transportation"], input[name="discount"], select[name="gst"]'
+).forEach(el => {
+  el.addEventListener('input', updateSummary);
+  el.addEventListener('change', updateSummary);
+});
+</script>
+
+
+</form>
 {% endblock %}

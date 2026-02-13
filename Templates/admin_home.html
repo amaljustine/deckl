@@ -1,23 +1,214 @@
 {% extends 'base_sidebar_admin.html' %}
-
 {% block page_content %}
+
 <style>
-  main {
-    margin-left: 0 !important;
-  }
-  .table-responsive {
-    max-height: 70vh;
-  }
-  .search-box {
-    max-width: 300px;
+  /* ===== STATS ===== */
+  .stat-card {
+    border-radius: 12px;
+    color: #fff;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
   }
 
+  .bg-blue { background: #17a2b8; }
+  .bg-green { background: #28a745; }
+  .bg-red { background: #dc3545; }
+  .bg-orange { background: #f39c12; }
+
+  /* ===== CALENDAR ===== */
+  .calendar-box {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+
+  .calendar-day {
+    border: 1px solid #eee;
+    min-height: 240px;
+    padding: 14px;
+    font-size: 16px;
+    background: #fff8dc;
+  }
+
+  .calendar-day.today {
+    background: #e8f6ff;
+    border: 2px solid #17a2b8;
+  }
+
+  .day-date {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  /* ===== LEAD CARD ===== */
+  .event {
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 14px;
+    font-size: 16px;
+    line-height: 1.7;
+    font-weight: 500;
+  }
+
+  .event-pipeline {
+    background: #9b59b6;
+    color: #fff;
+  }
+
+  .event-converted {
+    background: #2ecc71;
+    color: #fff;
+  }
+
+  .event-missed {
+    background: #dc3545;
+    color: #fff;
+  }
+
+  .event-label {
+    font-weight: 700;
+  }
+
+  .remark-text {
+    font-size: 14px;
+    margin-top: 4px;
+    display: inline-block;
+    opacity: 0.95;
+  }
+
+  .no-leads {
+    font-size: 15px;
+    color: #777;
+  }
 </style>
 
+<div class="container-fluid">
 
-<div class="text-center py-5">
-  <h1 class="display-5 fw-bold text-dark">Welcome, Admin!</h1>
-  <p class="lead text-secondary">Manage Deckline Easily.</p>
+  <!-- ===== STATS ===== -->
+  <div class="row mb-4">
+
+    <div class="col-md-3">
+      <div class="stat-card bg-blue">
+        <h6>Total Leads</h6>
+        <h3>{{ total_leads }}</h3>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="stat-card bg-green">
+        <h6>No. of Leads Converted</h6>
+        <h3>{{ converted }}</h3>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="stat-card bg-red">
+        <h6>No. of Leads in Pipeline</h6>
+        <h3>{{ pipeline }}</h3>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="stat-card bg-orange">
+        <h6>Order Conversion Rate</h6>
+        <h3>{{ conversion_rate }}</h3>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== WEEKLY LEADS ===== -->
+  <div class="calendar-box">
+
+    <!-- WEEK NAVIGATION -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <a href="?week_offset={{ week_offset|add:'-1' }}"
+         class="btn btn-outline-secondary btn-sm">
+        ⬅ Previous Week
+      </a>
+
+      <strong>{{ week_range }}</strong>
+
+      <a href="?week_offset={{ week_offset|add:'1' }}"
+         class="btn btn-outline-secondary btn-sm">
+        Next Week ➡
+      </a>
+    </div>
+
+    <h5 class="mb-3">Leads – Weekly View</h5>
+
+    <!-- DAY NAMES -->
+    <div class="row text-center fw-bold mb-3">
+      {% for day in weekly_leads %}
+        <div class="col">{{ day.day_name }}</div>
+      {% endfor %}
+    </div>
+
+    <!-- LEADS -->
+    <div class="row g-0">
+
+      {% for day in weekly_leads %}
+      <div class="col calendar-day {% if day.date == today %}today{% endif %}">
+
+        <span class="day-date">
+          {{ day.date|date:"d M Y" }}
+        </span>
+
+        {% if day.leads %}
+          {% for lead in day.leads %}
+            <div class="event
+              {% if lead.order == 'order_taken' %}
+                event-converted
+              {% elif day.date < today and not lead.order %}
+                event-missed
+              {% else %}
+                event-pipeline
+              {% endif %}
+            ">
+
+              <span class="event-label">ID:</span> {{ lead.id }}<br>
+
+              <span class="event-label">Name:</span> {{ lead.customer_name }}<br>
+
+              <span class="event-label">Status:</span>
+              {% if lead.order %}
+                {{ lead.get_order_display }}
+              {% else %}
+                Pipeline
+              {% endif %}
+              <br>
+
+              <span class="event-label">Remark:</span>
+              <span class="remark-text">
+                {% if lead.remark %}
+                  {{ lead.remark }}
+                {% else %}
+                  —
+                {% endif %}
+              </span>
+
+              {% if day.date < today and not lead.order %}
+                <div style="margin-top:6px; font-weight:600;">
+                  ⚠ Follow-up Pending
+                </div>
+              {% endif %}
+
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="no-leads">No leads</div>
+        {% endif %}
+
+      </div>
+      {% endfor %}
+
+    </div>
+
+  </div>
+
 </div>
 
 {% endblock %}

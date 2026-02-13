@@ -135,9 +135,18 @@ class LeadForm(forms.ModelForm):
     class Meta:
         model = Lead
         fields = [
-            "customer_name", "phone1", "phone2",
-            "email", "address", "customer_type"
+            "customer_name",
+            "phone1",
+            "phone2",
+            "email",
+            "address",
+            "customer_type",
+            "staff",          
+            "lead_source",    
+            "remark",
+            "inquiry_date",
         ]
+
         widgets = {
             "customer_name": forms.TextInput(attrs={"class": "form-control"}),
             "phone1": forms.TextInput(attrs={"class": "form-control"}),
@@ -145,7 +154,12 @@ class LeadForm(forms.ModelForm):
             "email": forms.EmailInput(attrs={"class": "form-control"}),
             "address": forms.Textarea(attrs={"class": "form-control", "rows": 2}),
             "customer_type": forms.Select(attrs={"class": "form-select"}),
+            "staff": forms.Select(attrs={"class": "form-select"}),   
+            "lead_source": forms.Select(attrs={"class": "form-select"}),
+            "remark": forms.TextInput(attrs={"class": "form-control"}),
+            "inquiry_date": forms.DateInput(attrs={"type": "date", "class": "form-control"}),
         }
+
 
 
 class LeadInquiryForm(forms.ModelForm):

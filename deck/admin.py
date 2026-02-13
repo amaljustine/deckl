@@ -11,4 +11,7 @@ admin.site.register(Customer_type)
 admin.site.register(Lead_source)
 admin.site.register(Lead_stat_color)
 admin.site.register(Lead_status)
-
+admin.site.register(Lead)
+admin.site.register(Quotation)
+admin.site.register(QuotedProduct)
+admin.site.register(Staff)

@@ -1,0 +1,111 @@
+{% extends 'base_sidebar_admin.html' %}
+{% block page_content %}
+
+<style>
+    main {
+        margin-left: 0 !important;
+    }
+
+    /* Bigger Followup Status Badge */
+    .status-badge {
+        font-size: 1rem;           /* slightly larger text */
+        padding: 0.5rem 0.75rem;   /* taller and wider */
+        border-radius: 0.5rem;     /* rounded corners */
+        display: inline-block;
+        min-width: 140px;           /* ensures longer statuses fit nicely */
+        text-align: center;
+    }
+</style>
+
+<div class="container-fluid mt-4">
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Lead Followup Details</h5>
+
+            <a href="{% url 'lead_followup_add' lead.id %}" class="btn btn-light btn-sm">
+                Edit Followup
+            </a>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <strong>Customer Name:</strong><br>
+                    {{ lead.customer_name }}
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Mobile:</strong><br>
+                    {{ lead.phone1 }}
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Alternate Mobile:</strong><br>
+                    {{ lead.phone2|default:"-" }}
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <strong>Email:</strong><br>
+                    {{ lead.email|default:"-" }}
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Lead Source:</strong><br>
+                    {{ lead.lead_source|default:"-" }}
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Inquiry Date:</strong><br>
+                    {{ lead.inquiry_date }}
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <strong>Followup Status:</strong><br>
+                    {% if lead.order %}
+                        {% if lead.get_order_display == "Order Taken" %}
+                            <span class="badge bg-success status-badge">{{ lead.get_order_display }}</span>
+                        {% elif lead.get_order_display == "Not interested" %}
+                            <span class="badge bg-danger status-badge">{{ lead.get_order_display }}</span>
+                        {% elif lead.get_order_display == "He said he will call back" %}
+                            <span class="badge status-badge" style="background-color: orange; color: white;">{{ lead.get_order_display }}</span>
+                        {% elif lead.get_order_display == "He said he will visit the store" %}
+                            <span class="badge status-badge" style="background-color: purple; color: white;">{{ lead.get_order_display }}</span>
+                        {% elif lead.get_order_display == "Caller not answered" or lead.get_order_display == "Out of reach" or lead.get_order_display == "Switched" %}
+                            <span class="badge status-badge" style="background-color: lightblue; color: black;">{{ lead.get_order_display }}</span>
+                        {% elif lead.get_order_display == "Meeting Scheduled" %}
+                            <span class="badge bg-warning text-dark status-badge">{{ lead.get_order_display }}</span>
+                        {% elif lead.get_order_display == "Lead Confirmed" %}
+                            <span class="badge status-badge" style="background-color: #f5f5dc; color: black;">{{ lead.get_order_display }}</span>
+                        {% else %}
+                            <span class="badge bg-secondary status-badge">{{ lead.get_order_display }}</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="text-muted">No Followup Added</span>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Assigned Staff:</strong><br>
+                    {{ lead.staff|default:"-" }}
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Remark:</strong><br>
+                    {{ lead.remark|default:"-" }}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

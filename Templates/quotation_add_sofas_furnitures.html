@@ -1,0 +1,347 @@
+{% extends 'base_sidebar_admin.html' %}
+{% block page_content %}
+
+<style>
+  main { margin-left: 0 !important; }
+  .table-responsive { max-height: 65vh; overflow-y:auto; }
+  .form-control, .form-select { min-width: 120px; }
+  .summary-box input { text-align: right; font-weight: 500; }
+</style>
+
+<form method="post"
+      action="{% if is_edit %}{% url 'quotation_edit_sofas_furnitures' quotation.id %}{% else %}{% url 'quotation_add_sofas_furnitures' %}{% endif %}">
+{% csrf_token %}
+
+<div class="container-fluid mt-4">
+
+<!-- HEADER -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>{% if is_edit %}Edit{% else %}Add{% endif %} Sofas & Furnitures Quotation</h4>
+  <a href="{% url 'quotation_list' %}" class="btn btn-secondary">Back</a>
+</div>
+
+<!-- CUSTOMER / QUOTATION DETAILS -->
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="row g-3">
+
+      <div class="col-md-3">
+        <label class="form-label">Quotation No</label>
+        <input class="form-control" value="{{ quotation.quotation_no|default:'Auto Generated' }}" readonly>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Date</label>
+        <input type="date" name="quotation_date" class="form-control"
+               value="{% if is_edit %}{{ quotation.created_at|date:'Y-m-d' }}{% else %}{% now 'Y-m-d' %}{% endif %}">
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Customer</label>
+        <select id="customerSelect" name="customer" class="form-select" required>
+          <option value="">Select Customer</option>
+          {% for c in customers %}
+          <option value="{{ c.id }}"
+                  data-mobile="{{ c.phone1 }}"
+                  data-address="{{ c.address }}"
+                  {% if is_edit and quotation.customer.id == c.id %}selected{% endif %}>
+            {{ c.customer_name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Mobile</label>
+        <input id="customerMobile" class="form-control" value="{% if is_edit %}{{ quotation.customer.phone1 }}{% endif %}" readonly>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Address</label>
+        <input id="customerAddress" class="form-control" value="{% if is_edit %}{{ quotation.customer.address }}{% endif %}" readonly>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<div class="card mb-4">
+  <div class="card-header d-flex justify-content-between">
+    <strong>Sofas & Furnitures Items</strong>
+    <button type="button" class="btn btn-sm btn-success add-item-btn">+ Add Item</button>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover text-center mb-0">
+      <thead class="table-primary">
+        <tr>
+          <th>#</th>
+          <th>Product</th>
+          <th>Code</th>
+          <th>Fabric / Wood</th>
+          <th>Unit</th>
+          <th>Unit Price</th>
+          <th>Qty</th>
+          <th>Total</th>
+          <th>Remarks</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody id="productBody">
+      {% if is_edit %}
+        {% for item in quoted_products %}
+        {% if not item.is_accessory %}
+        <tr data-tax="{{ item.product.tax_perc|default:'0' }}">
+          <td>{{ forloop.counter }}</td>
+          <td>
+            <select name="product_id[]" class="form-select product-select">
+              <option value="">Select Product</option>
+              {% for p in quotation_products %}
+              <option value="{{ p.id }}"
+                      data-code="{{ p.code }}"
+                      data-unit="{{ p.unit }}"
+                      data-tax="{{ p.tax_perc|default:'0' }}"
+                      {% if p.id == item.product.id %}selected{% endif %}>
+                {{ p.name }}
+              </option>
+              {% endfor %}
+            </select>
+          </td>
+          <td><input class="form-control code-input" value="{{ item.product.code }}" readonly></td>
+          <td><input name="material[]" class="form-control" value="{{ item.material }}"></td>
+          <td><input name="unit[]" class="form-control unit-input" value="{{ item.unit }}" readonly></td>
+          <td><input name="unit_price[]" class="form-control price-input" value="{{ item.unit_price }}"></td>
+          <td><input name="qty[]" class="form-control qty-input" value="{{ item.qty }}"></td>
+          <td><input name="price[]" class="form-control total-price" readonly value="{{ item.price }}"></td>
+          <td><input name="remarks[]" class="form-control" value="{{ item.remarks }}"></td>
+          <td><button type="button" class="btn btn-sm btn-danger delete-row">Delete</button></td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+      {% else %}
+        <!-- Empty row for create -->
+        <tr>
+          <td>1</td>
+          <td>
+            <select name="product_id[]" class="form-select product-select">
+              <option value="">Select Product</option>
+              {% for p in quotation_products %}
+              <option value="{{ p.id }}"
+                      data-code="{{ p.code }}"
+                      data-unit="{{ p.unit }}"
+                      data-tax="{{ p.tax_perc|default:'0' }}">
+                {{ p.name }}
+              </option>
+              {% endfor %}
+            </select>
+          </td>
+          <td><input class="form-control code-input" readonly></td>
+          <td><input name="material[]" class="form-control" placeholder="Fabric / Wood"></td>
+          <td><input name="unit[]" class="form-control unit-input" readonly></td>
+          <td><input name="unit_price[]" class="form-control price-input"></td>
+          <td><input name="qty[]" class="form-control qty-input" value="1"></td>
+          <td><input name="price[]" class="form-control total-price" readonly></td>
+          <td><input name="remarks[]" class="form-control"></td>
+          <td><button type="button" class="btn btn-sm btn-danger delete-row">Delete</button></td>
+        </tr>
+      {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ACCESSORIES -->
+<div class="card mb-4">
+  <div class="card-header d-flex justify-content-between">
+    <strong>Accessories</strong>
+    <button type="button" class="btn btn-sm btn-success add-accessory-btn">+ Add Accessory</button>
+  </div>
+
+  <table class="table table-bordered text-center mb-0">
+    <thead class="table-primary">
+      <tr>
+        <th>#</th>
+        <th>Accessory</th>
+        <th>Unit</th>
+        <th>Unit Price</th>
+        <th>Qty</th>
+        <th>Total</th>
+        <th>Remarks</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+
+    <tbody id="accBody">
+    {% if is_edit %}
+      {% for item in quoted_products %}
+        {% if item.is_accessory %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>
+            <select name="accessory_id[]" class="form-select">
+              <option value="">Select</option>
+              {% for p in accessory_products %}
+              <option value="{{ p.id }}" {% if p.id == item.product.id %}selected{% endif %}>{{ p.name }}</option>
+              {% endfor %}
+            </select>
+          </td>
+          <td><input name="acc_unit[]" class="form-control" value="{{ item.unit }}"></td>
+          <td><input name="acc_price[]" class="form-control acc-price" value="{{ item.unit_price }}"></td>
+          <td><input name="acc_qty[]" class="form-control acc-qty" value="{{ item.qty }}"></td>
+          <td><input name="acc_total[]" class="form-control acc-total" readonly value="{{ item.price }}"></td>
+          <td><input name="acc_remarks[]" class="form-control" value="{{ item.remarks }}"></td>
+          <td><button type="button" class="btn btn-sm btn-danger delete-row">Delete</button></td>
+        </tr>
+        {% endif %}
+      {% endfor %}
+    {% else %}
+      <tr>
+        <td>1</td>
+        <td>
+          <select name="accessory_id[]" class="form-select">
+            <option value="">Select</option>
+            {% for p in accessory_products %}
+            <option value="{{ p.id }}">{{ p.name }}</option>
+            {% endfor %}
+          </select>
+        </td>
+        <td><input name="acc_unit[]" class="form-control"></td>
+        <td><input name="acc_price[]" class="form-control acc-price"></td>
+        <td><input name="acc_qty[]" class="form-control acc-qty" value="1"></td>
+        <td><input name="acc_total[]" class="form-control acc-total" readonly></td>
+        <td><input name="acc_remarks[]" class="form-control"></td>
+        <td><button type="button" class="btn btn-sm btn-danger delete-row">Delete</button></td>
+      </tr>
+    {% endif %}
+    </tbody>
+  </table>
+</div>
+
+<!-- SUMMARY -->
+<div class="row justify-content-end">
+  <div class="col-md-4">
+    <div class="card summary-box">
+      <div class="card-body">
+
+        <label>Total Amount</label>
+        <input name="total_amount" class="form-control mb-2" readonly>
+
+        <label>Transportation</label>
+        <input name="transportation" class="form-control mb-2" value="{% if is_edit %}{{ quotation.transportation }}{% else %}0{% endif %}">
+
+        <label>GST</label>
+        <select name="gst" class="form-select mb-2">
+          <option value="No" {% if is_edit and not quotation.gst %}selected{% endif %}>No</option>
+          <option value="Yes" {% if is_edit and quotation.gst %}selected{% endif %}>Yes</option>
+        </select>
+
+        <label>GST Total</label>
+        <input name="gst_total" class="form-control mb-2" readonly value="{% if is_edit %}{{ quotation.gst_amount }}{% endif %}">
+
+        <label>Discount</label>
+        <input name="discount" class="form-control mb-2" value="{% if is_edit %}{{ quotation.discount }}{% else %}0{% endif %}">
+
+        <label>Net Amount</label>
+        <input name="net_amount" class="form-control fw-bold text-primary" readonly value="{% if is_edit %}{{ quotation.net_amount }}{% endif %}">
+
+        <button class="btn btn-success w-100 mt-3">{% if is_edit %}Update{% else %}Save{% endif %} Quotation</button>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+</form>
+
+<!-- SCRIPT -->
+<script>
+const customerSelect = document.getElementById('customerSelect');
+const customerMobile = document.getElementById('customerMobile');
+const customerAddress = document.getElementById('customerAddress');
+
+customerSelect.addEventListener('change', function () {
+  const opt = this.options[this.selectedIndex];
+  customerMobile.value = opt.dataset.mobile || '';
+  customerAddress.value = opt.dataset.address || '';
+});
+
+document.addEventListener('change', function (e) {
+  if (e.target.classList.contains('product-select')) {
+    const row = e.target.closest('tr');
+    const opt = e.target.options[e.target.selectedIndex];
+    row.querySelector('.code-input').value = opt.dataset.code || '';
+    row.querySelector('.unit-input').value = opt.dataset.unit || '';
+    row.dataset.tax = opt.dataset.tax || 0;
+    calcRow(row);
+  }
+
+  if (e.target.name === 'gst') {
+    updateSummary();
+  }
+});
+
+document.addEventListener('input', function (e) {
+  if (e.target.classList.contains('qty-input') || e.target.classList.contains('price-input')) {
+    calcRow(e.target.closest('tr'));
+  }
+  if (e.target.classList.contains('acc-qty') || e.target.classList.contains('acc-price')) {
+    calcRow(e.target.closest('tr'));
+  }
+  if (e.target.name === 'transportation' || e.target.name === 'discount') {
+    updateSummary();
+  }
+});
+
+function calcRow(row) {
+  // Products
+  if (row.querySelector('.total-price')) {
+    const qty = Number(row.querySelector('.qty-input').value) || 0;
+    const price = Number(row.querySelector('.price-input').value) || 0;
+    row.querySelector('.total-price').value = (qty * price).toFixed(2);
+  }
+  // Accessories
+  if (row.querySelector('.acc-total')) {
+    const qty = Number(row.querySelector('.acc-qty').value) || 0;
+    const price = Number(row.querySelector('.acc-price').value) || 0;
+    row.querySelector('.acc-total').value = (qty * price).toFixed(2);
+  }
+  updateSummary();
+}
+
+function updateSummary() {
+  let total = 0;
+  let gstTotal = 0;
+
+  document.querySelectorAll('.total-price').forEach(input => {
+    const row = input.closest('tr');
+    const amount = Number(input.value) || 0;
+    const taxPerc = Number(row.dataset.tax) || 0;
+    total += amount;
+    gstTotal += amount * (taxPerc / 100);
+  });
+
+  document.querySelectorAll('.acc-total').forEach(input => {
+    total += Number(input.value) || 0;
+  });
+
+  const transportation = Number(document.querySelector('[name="transportation"]').value) || 0;
+  const discount = Number(document.querySelector('[name="discount"]').value) || 0;
+  const gstEnabled = document.querySelector('[name="gst"]').value === 'Yes';
+
+  document.querySelector('[name="total_amount"]').value = total.toFixed(2);
+  document.querySelector('[name="gst_total"]').value = gstEnabled ? gstTotal.toFixed(2) : '0.00';
+
+  const net =
+    total +
+    transportation +
+    (gstEnabled ? gstTotal : 0) -
+    discount;
+
+  document.querySelector('[name="net_amount"]').value = net.toFixed(2);
+}
+</script>
+
+{% endblock %}

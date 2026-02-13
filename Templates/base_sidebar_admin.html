@@ -6,6 +6,32 @@
 {% block content %}
 
 <style>
+.container-fluid {
+  max-width: 100% !important;
+}
+
+.row {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.row > * {
+  padding-left: 0;
+  padding-right: 0;
+}
+.container-fluid {
+  width: 100%;
+  max-width: 100%;
+}
+.card,
+.table,
+.table-responsive {
+  width: 100%;
+}
+
+.table-responsive {
+  overflow-x: auto;
+}
     .menu-arrow {
     transition: transform 0.25s ease;
 }
@@ -20,18 +46,18 @@ a:not(.collapsed) .menu-arrow {
     transform: rotate(90deg);
 }
 
+
 </style>
 
 
-<div class="container-fluid" style="width:120%">
-  <div class="row">
+<div class="container-fluid">
+  <div class="row g-0">
 
       <!-- 🧭 Sidebar -->
 
       {% block sidebar %}
 
-      <nav id="sidebar" class="col-lg-2 col-md-3 bg-primary text-white min-vh-100 p-0 sidebar">
-
+        <nav id="sidebar" class="col-lg-2 col-md-3 bg-primary text-white min-vh-100 p-0 sidebar">
           <div class="p-3 border-bottom border-light">
              {% if company.logo %}
                 <img src="{{ company.logo.url }}" alt="Deckline Logo" class="img-fluid rounded mb-2" style="max-height: 70px; object-fit: contain;">
@@ -188,16 +214,46 @@ a:not(.collapsed) .menu-arrow {
                           </a>
 
                           <ul class="collapse list-unstyled ps-3" id="addQuotationn">
-                              <li><a class="nav-link text-white py-1" href="#">Curtains & Drapes</a></li>
-                              <li><a class="nav-link text-white py-1" href="#">Wallpapers</a></li>
-                              <li><a class="nav-link text-white py-1" href="#">Window Blinds</a></li>
-                              <li><a class="nav-link text-white py-1" href="#">Mosquito Nets</a></li>
-                              <li><a class="nav-link text-white py-1" href="#">Sofas & Furnitures</a></li>
-                          </ul>
+    <li>
+        <a class="nav-link text-white py-1"
+           href="{% url 'quotation_add_curtains' %}">
+           Curtains & Drapes
+        </a>
+    </li>
+
+    <li>
+        <a class="nav-link text-white py-1"
+           href="{% url 'quotation_add_wallpaper' %}">
+           Wallpapers
+        </a>
+    </li>
+
+    <li>
+        <a class="nav-link text-white py-1"
+           href="{% url 'quotation_add_window_blinds' %}">
+           Window Blinds
+        </a>
+    </li>
+
+    <li>
+        <a class="nav-link text-white py-1"
+           href="{% url 'quotation_add_mosquito_nets' %}">
+           Mosquito Nets
+        </a>
+    </li>
+
+    <li>
+        <a class="nav-link text-white py-1"
+           href="{% url 'quotation_add_sofas_furnitures' %}">
+           Sofas & Furnitures
+        </a>
+    </li>
+</ul>
+
                       </li>
 
                       <li>
-                          <a class="nav-link text-white py-1" href="#">View Quotation</a>
+                          <a class="nav-link text-white py-1" href="{% url 'quotation_list' %}">View Quotation</a>
                       </li>
                   </ul>
               </li>
@@ -273,12 +329,11 @@ a:not(.collapsed) .menu-arrow {
       {% endblock sidebar %}
 
       <!-- 📄 Main Content -->
-      <main class="col-lg-10 col-md-9 p-4">
-          {% block page_content %}
-          <h3 class="fw-bold text-primary">Welcome to Admin Dashboard</h3>
-          <p class="text-muted">Select a menu item from the sidebar to view details here.</p>
-          {% endblock %}
-      </main>
+      
+    <main class="col-lg-10 col-md-9 p-4 px-3 py-4">
+        {% block page_content %}{% endblock %}
+        </main>
+      
 
       <!-- Dark overlay for mobile sidebar -->
       <div id="overlay" class="overlay"></div>

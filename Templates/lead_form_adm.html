@@ -11,7 +11,6 @@
   .search-box {
     max-width: 300px;
   }
-
 </style>
 
 <div class="container-fluid mt-4">
@@ -24,17 +23,62 @@
             <form method="POST">
                 {% csrf_token %}
 
+                <!-- Row 1: Customer Type + Staff -->
                 <div class="row mb-3">
-                    <div class="col-md-4">
+                    <div class="col-md-6">
                         <label class="form-label">Customer Type</label>
                         {{ form.customer_type }}
                     </div>
-                    <div class="col-md-8">
-                        <label class="form-label">Customer Name</label>
-                        {{ form.customer_name }}
+                    <div class="col-md-6">
+                        <label class="form-label">Staff</label>
+                        {{ form.staff }}
                     </div>
                 </div>
 
+                <!-- Row 2: Customer Name + Lead Source -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Customer Name</label>
+                        {{ form.customer_name }}
+                    </div>
+                    <div class="col-md-6">
+    <label class="form-label">Lead Source</label>
+    <select name="lead_source" class="form-select">
+        <option value="">Select Source</option>
+        <option value="instagram"
+            {% if form.lead_source.value == "instagram" %}selected{% endif %}>
+            Instagram
+        </option>
+        <option value="friend"
+            {% if form.lead_source.value == "friend" %}selected{% endif %}>
+            Friend
+        </option>
+        <option value="recommendation"
+            {% if form.lead_source.value == "recommendation" %}selected{% endif %}>
+            Recommendation
+        </option>
+        <option value="social_media"
+            {% if form.lead_source.value == "social_media" %}selected{% endif %}>
+            Social Media
+        </option>
+        <option value="website"
+            {% if form.lead_source.value == "website" %}selected{% endif %}>
+            Website
+        </option>
+        <option value="whatsapp"
+            {% if form.lead_source.value == "whatsapp" %}selected{% endif %}>
+            WhatsApp
+        </option>
+        <option value="other"
+            {% if form.lead_source.value == "other" %}selected{% endif %}>
+            Other
+        </option>
+    </select>
+</div>
+
+                </div>
+
+                <!-- Row 3: Contact Info -->
                 <div class="row mb-3">
                     <div class="col-md-4">
                         <label class="form-label">Mobile</label>
@@ -50,11 +94,25 @@
                     </div>
                 </div>
 
+                <!-- Row 4: Inquiry Date + Remark -->
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Inquiry Date</label>
+                        {{ form.inquiry_date }}
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label">Remark</label>
+                        {{ form.remark }}
+                    </div>
+                </div>
+
+                <!-- Row 5: Address -->
                 <div class="mb-3">
                     <label class="form-label">Address</label>
                     {{ form.address }}
                 </div>
 
+                <!-- Action Buttons -->
                 <div class="text-end">
                     <button class="btn btn-success px-4">Save</button>
                     <a href="{% url 'lead_adm' %}" class="btn btn-secondary ms-2">Cancel</a>

@@ -1,0 +1,132 @@
+{% extends 'base_sidebar_admin.html' %}
+{% block page_content %}
+
+<div class="container-fluid mt-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>Sale Quotation Details</h4>
+    <div class="dropdown">
+  <button class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
+    + Add Quotation
+  </button>
+  <ul class="dropdown-menu">
+    <li><a class="dropdown-item" href="{% url 'quotation_add' 'wallpaper' %}">Wallpaper</a></li>
+    <li><a class="dropdown-item" href="{% url 'quotation_add' 'curtains' %}">Curtains</a></li>
+    <li><a class="dropdown-item" href="{% url 'quotation_add' 'blinds' %}">Window Blinds</a></li>
+    <li><a class="dropdown-item" href="{% url 'quotation_add' 'mosquito-nets' %}">Mosquito Nets</a></li>
+    <li><a class="dropdown-item" href="{% url 'quotation_add' 'sofas-furnitures' %}">Sofas & Furnitures</a></li>
+  </ul>
+</div>
+  </div>
+
+  <!-- SEARCH -->
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+      <input type="text"
+             name="search"
+             class="form-control"
+             placeholder="Phone Number / Customer Name"
+             value="{{ search }}">
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-warning w-100">Search</button>
+    </div>
+  </form>
+
+  <!-- TABLE -->
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover mb-0">
+        <thead class="table-primary text-center">
+          <tr>
+            <th>#</th>
+            <th>Date</th>
+            <th>Quotation No</th>
+            <th>Customer</th>
+            <th>Address</th>
+            <th>Phone</th>
+            <th>Net Amount</th>
+            <th>View</th>
+            <th>Edit</th>
+            <th>Delete</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for q in page_obj %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ q.created_at|date:"d/m/Y" }}</td>
+            <td class="fw-bold text-primary">{{ q.quotation_no }}</td>
+            <td>{{ q.customer.customer_name }}</td>
+            <td>{{ q.customer.address }}</td>
+            <td>{{ q.customer.phone1 }}</td>
+            <td class="text-end">{{ q.net_amount|default:"0.00" }}</td>
+
+            <td class="text-center">
+              <a href="{% url 'quotation_view' q.id %}">
+                <i class="bi bi-file-earmark-text"></i>
+              </a>
+            </td>
+
+            <td class="text-center">
+              <a href="{% url 'quotation_edit' q.id %}">
+                <i class="bi bi-pencil-square"></i>
+              </a>
+            </td>
+
+            <td class="text-center">
+              <a href="{% url 'quotation_delete' q.id %}"
+                 onclick="return confirm('Are you sure?')">
+                <i class="bi bi-trash text-danger"></i>
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="10" class="text-center text-muted">
+              No quotations found
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PAGINATION -->
+  <nav class="mt-3">
+    <ul class="pagination justify-content-end">
+      {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link"
+             href="?page={{ page_obj.previous_page_number }}&search={{ search }}">
+            Previous
+          </a>
+        </li>
+      {% endif %}
+
+      {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+          <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+        {% else %}
+          <li class="page-item">
+            <a class="page-link"
+               href="?page={{ num }}&search={{ search }}">{{ num }}</a>
+          </li>
+        {% endif %}
+      {% endfor %}
+
+      {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link"
+             href="?page={{ page_obj.next_page_number }}&search={{ search }}">
+            Next
+          </a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+
+</div>
+
+{% endblock %}
